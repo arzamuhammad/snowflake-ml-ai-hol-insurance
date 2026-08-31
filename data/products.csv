@@ -1,0 +1,9 @@
+PRODUCT_CODE,PRODUCT_NAME,PRODUCT_FAMILY,CURRENCY,MIN_TERM_YEARS,PRICING_LOAD_FACTOR,IS_UNIT_LINKED
+NLA-UL01,Nusantara Prima Investa,UNIT_LINK,IDR,10,1.0,True
+NLA-UL02,Nusantara Maxi Invest Plus,UNIT_LINK,IDR,10,1.1,True
+NLA-EN01,Nusantara Sejahtera Endowment,ENDOWMENT,IDR,15,0.85,False
+NLA-EN02,Nusantara Edukasi Berencana,ENDOWMENT,IDR,18,0.8,False
+NLA-TL01,Nusantara Proteksi Term Life,TERM_LIFE,IDR,5,0.7,False
+NLA-TL02,Nusantara Kredit Protection,TERM_LIFE,IDR,3,0.65,False
+NLA-HR01,Nusantara Sehat Rider,HEALTH_RIDER,IDR,1,0.95,False
+NLA-CI01,Nusantara Critical Care 100,CI_RIDER,IDR,10,1.05,False
