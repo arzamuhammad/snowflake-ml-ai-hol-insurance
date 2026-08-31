@@ -122,6 +122,7 @@ Kalau ada yang menyimpang jauh, jangan lanjut ke sesi sebelum tahu penyebabnya.
 | `version live is not found` | Workspace kosong, atau file belum tertarik dari Git | Buka workspace, klik Git → Pull. Alternatif: ganti `/versions/live/` menjadi `/versions/head/` |
 | `COPY FILES` menghasilkan 0 file | Folder `data/` kosong di workspace peserta | Pastikan workspace dibuat dari Git, bukan workspace kosong |
 | Row count 0 setelah COPY INTO | File belum ada di stage | `LIST @NLA_RAW_STAGE/data/` |
+| `Database 'NLA_HOL' does not exist or not authorized` **saat `.fit()` / `log_model()` di notebook** | Konteks session bergeser ke personal database (`USER$<user>.PUBLIC`). `snowflake.ml` membuat temporary procedure di schema aktif, dan procedure di personal database dieksekusi oleh role user-domain yang tidak punya akses ke `NLA_HOL` | Jalankan `session.sql("USE SCHEMA NLA_HOL.ML").collect()` lalu ulangi cell-nya. Notebook sudah menyediakan `use_ml()` di cell Setup |
 
 ### Modul 2
 
