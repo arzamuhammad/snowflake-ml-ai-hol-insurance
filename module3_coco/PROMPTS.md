@@ -169,7 +169,7 @@ bagus untuk tim aktuaria.
 
 ```
 Registrasikan model terbaik ke Snowflake Model Registry di
-NLA_HOL.ML dengan nama NLA_CLAIM_SEVERITY_MODEL versi V1.
+NLA_HOL.ML dengan nama NLA_CLAIM_RESERVE_MODEL versi V1.
 
 Ketentuan:
 - Sertakan sample_input_data supaya signature ter-infer
@@ -188,7 +188,7 @@ yang akan menyalinnya ke cell notebook dan menjalankannya sendiri.
 
 ```sql
 SHOW MODELS IN SCHEMA NLA_HOL.ML;
-SHOW VERSIONS IN MODEL NLA_HOL.ML.NLA_CLAIM_SEVERITY_MODEL;
+SHOW VERSIONS IN MODEL NLA_HOL.ML.NLA_CLAIM_RESERVE_MODEL;
 ```
 
 Titik yang perlu ditekankan ke audiens: model ini sekarang **object database**. Ia tunduk pada
@@ -205,9 +205,9 @@ Sekarang gunakan model tersebut untuk kebutuhan bisnis nyata.
 Ambil semua klaim di NLA_HOL.RAW.CLAIMS yang CLAIM_DECISION = 'PENDING'
 dan CLAIM_TYPE <> 'DEATH'. Bangun fitur untuk klaim-klaim tersebut dengan
 logika yang SAMA PERSIS seperti CLAIM_SEVERITY_FEATURES, lalu skor dengan
-NLA_CLAIM_SEVERITY_MODEL versi V1.
+NLA_CLAIM_RESERVE_MODEL versi V1.
 
-Simpan hasilnya sebagai tabel NLA_HOL.ANALYTICS.CLAIM_RESERVE_ESTIMATE
+Simpan hasilnya sebagai tabel NLA_HOL.ANALYTICS.CLAIM_RESERVE_FORECAST
 dengan kolom:
 CLAIM_ID, POLICY_ID, CLAIM_TYPE, DIAGNOSIS_GROUP, NOTIFICATION_DATE,
 ESTIMATED_INCURRED, RESERVE_BAND (LOW jika < 50 juta, MEDIUM jika
@@ -230,7 +230,7 @@ yang akan menyalinnya ke cell notebook dan menjalankannya sendiri.
 SELECT RESERVE_BAND,
        COUNT(*)                                        AS n_claims,
        TO_VARCHAR(ROUND(SUM(ESTIMATED_INCURRED)/1e9, 2)) || ' miliar' AS total_reserve
-FROM   NLA_HOL.ANALYTICS.CLAIM_RESERVE_ESTIMATE
+FROM   NLA_HOL.ANALYTICS.CLAIM_RESERVE_FORECAST
 GROUP  BY 1
 ORDER  BY SUM(ESTIMATED_INCURRED) DESC;
 ```
