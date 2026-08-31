@@ -175,7 +175,7 @@ Ketentuan:
 - Sertakan sample_input_data supaya signature ter-infer
 - Simpan metrik MAE, RMSE, dan R2 pada version tersebut
 - Set task ke TABULAR_REGRESSION
-- Set target_platforms ke WAREHOUSE dan SNOWPARK_CONTAINER_SERVICES
+- Set target_platforms ke WAREHOUSE saja, jangan SNOWPARK_CONTAINER_SERVICES
 - Jadikan V1 sebagai versi default (champion)
 - Tampilkan hasil show_versions()
 - Terakhir, tunjukkan cara memanggil model ini dari SQL murni tanpa Python
