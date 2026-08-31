@@ -42,6 +42,11 @@ flowchart LR
 
 ## Agenda 2,5 jam
 
+> **Baru pertama kali memakai Snowflake?** Mulai dari **[TUTORIAL.md](TUTORIAL.md)**.
+> Isinya panduan langkah demi langkah lengkap dengan cara menjalankan SQL dan notebook,
+> hasil yang seharusnya Anda lihat di setiap langkah, dan cara mengatasi error yang umum.
+> Halaman ini hanya ringkasan agenda.
+
 | Waktu | Modul | Aktivitas | File |
 |---|---|---|---|
 | 0:00–0:15 | **0. Workspace from GitHub** | Membuat Snowsight Workspace langsung dari repo ini | [MODULE0_WORKSPACE.md](MODULE0_WORKSPACE.md) |
@@ -53,6 +58,7 @@ flowchart LR
 | 2:15–2:30 | **5. AI BI Dashboard** *(demo)* | Membangun dashboard hanya dengan prompt | [dashboard/DASHBOARD_PROMPTS.md](dashboard/DASHBOARD_PROMPTS.md) |
 
 Dokumen pendukung:
+- **[TUTORIAL.md](TUTORIAL.md)** — panduan langkah demi langkah untuk yang baru mengenal Snowflake
 - [FACILITATOR.md](FACILITATOR.md) — skrip fasilitator, checklist H-1, troubleshooting
 
 ---
@@ -121,6 +127,10 @@ uv run --with reportlab scripts/generate_pdfs.py
 ---
 
 ## Mulai dari mana
+
+**Kalau Anda baru mengenal Snowflake:** buka [TUTORIAL.md](TUTORIAL.md) dan ikuti dari atas.
+
+**Kalau Anda sudah biasa dengan Snowflake:**
 
 1. Baca [MODULE0_WORKSPACE.md](MODULE0_WORKSPACE.md) dan buat Workspace dari repo ini.
 2. Jalankan [sql/00_setup.sql](sql/00_setup.sql).
