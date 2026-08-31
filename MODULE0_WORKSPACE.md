@@ -90,15 +90,17 @@ Klik **Create**.
 > Integration ini hanya perlu dibuat **sekali per akun**. Peserta berikutnya cukup memilihnya
 > dari dropdown.
 
-### 5. Beri nama workspace
+### 5. Nama workspace — biarkan apa adanya
 
-| Field | Isi dengan |
+Snowsight sudah mengisi field **Workspace name** otomatis dengan nama repo:
+
+| Field | Nilainya |
 |---|---|
-| **Workspace name** | `NLA_ML_AI_HOL` |
+| **Workspace name** | `snowflake-ml-ai-hol-insurance` |
 
-> **Pakai nama ini persis, huruf besar semua.** Nama workspace bersifat *case-sensitive*, dan
-> file `sql/01_workspace_to_stage.sql` merujuk nama ini secara literal. Kalau Anda memakai nama
-> lain, Anda harus mengeditnya di file tersebut.
+> **Jangan diubah.** File `sql/01_workspace_to_stage.sql` merujuk nama ini secara literal.
+> Nama workspace bersifat *case-sensitive*, jadi kalau Anda menggantinya, Anda harus
+> mengeditnya juga di file SQL tersebut.
 
 ### 6. Pilih metode autentikasi
 
@@ -146,7 +148,7 @@ dijalankan, pindah ke `NLA_HOL_WH`.
 Workspace Anda sekarang punya **alamat yang bisa dibaca SQL**:
 
 ```
-snow://workspace/USER$.PUBLIC."NLA_ML_AI_HOL"/versions/live/
+snow://workspace/USER$.PUBLIC."snowflake-ml-ai-hol-insurance"/versions/live/
 ```
 
 Tiga bagian yang perlu dipahami:
@@ -154,7 +156,7 @@ Tiga bagian yang perlu dipahami:
 | Bagian | Artinya |
 |---|---|
 | `USER$` | Singkatan untuk "database pribadi saya". Snowflake menerjemahkannya otomatis, jadi statement yang sama bisa dipakai semua peserta tanpa mengganti username |
-| `"NLA_ML_AI_HOL"` | Nama workspace, **wajib dalam tanda kutip ganda** dan case-sensitive |
+| `"snowflake-ml-ai-hol-insurance"` | Nama workspace. **Wajib dalam tanda kutip ganda**, karena mengandung huruf kecil dan tanda hubung. Tanpa kutip, Snowflake akan meng-uppercase-nya dan namanya tidak akan cocok |
 | `/versions/live/` | Keadaan file saat ini, termasuk perubahan yang belum di-commit |
 
 Di Modul 1 kita akan memakai alamat itu untuk menyalin data ke stage dengan satu statement:
@@ -162,7 +164,7 @@ Di Modul 1 kita akan memakai alamat itu untuk menyalin data ke stage dengan satu
 ```sql
 COPY FILES
     INTO @NLA_RAW_STAGE/data/
-    FROM 'snow://workspace/USER$.PUBLIC."NLA_ML_AI_HOL"/versions/live/data/';
+    FROM 'snow://workspace/USER$.PUBLIC."snowflake-ml-ai-hol-insurance"/versions/live/data/';
 ```
 
 ---

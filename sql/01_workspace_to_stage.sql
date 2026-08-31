@@ -15,8 +15,9 @@
 -- stage, bukan dari workspace. Stage juga memberi kita directory table,
 -- sehingga daftar file bisa di-query seperti tabel biasa.
 --
--- PRASYARAT: Modul 0 selesai, dan nama workspace Anda adalah NLA_ML_AI_HOL.
--- Kalau Anda memakai nama lain, ganti nilai variabel di bagian 1.
+-- PRASYARAT: Modul 0 selesai. Nama workspace default adalah nama repo, yaitu
+-- snowflake-ml-ai-hol-insurance. Kalau Anda menggantinya saat membuat workspace,
+-- sesuaikan nama di bagian 3.
 --
 -- Estimasi waktu: 5 menit
 -- =============================================================================
@@ -33,15 +34,17 @@ USE SCHEMA RAW;
 -- Perintah ini menampilkan seluruh workspace milik Anda.
 SHOW TERSE WORKSPACES IN SCHEMA USER$.PUBLIC;
 
--- Cari baris dengan name = NLA_ML_AI_HOL pada hasil di atas.
+-- Cari baris dengan name = snowflake-ml-ai-hol-insurance pada hasil di atas.
+-- Itu nama default: Snowsight otomatis memakai nama repo sebagai nama workspace.
 --
 -- CATATAN PENTING soal cara menulis nama workspace:
 --   USER$                  adalah singkatan untuk "database pribadi saya".
 --                          Snowflake menerjemahkannya otomatis, jadi statement
 --                          di bawah bisa dipakai apa adanya oleh semua peserta
 --                          tanpa perlu mengganti username.
---   "NLA_ML_AI_HOL"        WAJIB memakai tanda kutip ganda kalau namanya
---                          mengandung huruf kecil, spasi, atau tanda hubung.
+--   "snowflake-ml-ai-hol-insurance"
+--                          WAJIB memakai tanda kutip ganda, karena namanya
+--                          mengandung huruf kecil dan tanda hubung.
 --                          Nama workspace bersifat case-sensitive.
 --   /versions/live/        artinya "keadaan file saat ini di workspace saya",
 --                          termasuk perubahan yang belum di-commit ke Git.
@@ -75,11 +78,11 @@ CREATE OR REPLACE STAGE NLA_DOC_STAGE
 
 COPY FILES
     INTO @NLA_RAW_STAGE/data/
-    FROM 'snow://workspace/USER$.PUBLIC."NLA_ML_AI_HOL"/versions/live/data/';
+    FROM 'snow://workspace/USER$.PUBLIC."snowflake-ml-ai-hol-insurance"/versions/live/data/';
 
 COPY FILES
     INTO @NLA_DOC_STAGE/docs/
-    FROM 'snow://workspace/USER$.PUBLIC."NLA_ML_AI_HOL"/versions/live/docs/';
+    FROM 'snow://workspace/USER$.PUBLIC."snowflake-ml-ai-hol-insurance"/versions/live/docs/';
 
 -- Refresh directory table agar metadata file terlihat
 ALTER STAGE NLA_RAW_STAGE REFRESH;
@@ -101,19 +104,30 @@ SELECT 'NLA_DOC_STAGE', COUNT(*), ROUND(SUM(size) / 1024 / 1024, 2)
 FROM   DIRECTORY(@NLA_DOC_STAGE);
 
 -- Intip isi satu file Parquet tanpa membuat tabel sama sekali.
--- Inilah pengganti langsung "dataset preview" di tool ETL tradisional.
-SELECT $1
+-- Perhatikan: file format harus berupa object bernama, tidak bisa didefinisikan
+-- inline di dalam table function.
+CREATE OR REPLACE FILE FORMAT FF_PARQUET TYPE = PARQUET;
+
+SELECT $1:POLICY_ID::STRING      AS policy_id,
+       $1:PRODUCT_CODE::STRING   AS product_code,
+       $1:ANNUAL_PREMIUM::NUMBER AS annual_premium,
+       $1:POLICY_STATUS::STRING  AS policy_status
 FROM   @NLA_RAW_STAGE/data/policies.parquet
-       (FILE_FORMAT => (TYPE = PARQUET))
+       (FILE_FORMAT => 'FF_PARQUET')
 LIMIT 3;
+
+-- Tiga baris polis akan muncul, lengkap dengan nilai preminya. Data sudah ada di
+-- dalam Snowflake dan bisa di-query, padahal belum satu tabel pun dibuat.
 
 -- =============================================================================
 -- KALAU GAGAL
 -- =============================================================================
--- "Workspace 'NLA_ML_AI_HOL' does not exist or not authorized"
---   Nama workspace Anda berbeda, atau salah huruf besar/kecil. Jalankan
---   SHOW TERSE WORKSPACES IN SCHEMA USER$.PUBLIC; lalu salin nama persisnya
---   ke dalam tanda kutip ganda.
+-- "Workspace '...' does not exist or not authorized"
+--   Nama workspace Anda berbeda dari yang tertulis di atas, atau salah huruf
+--   besar/kecil. Jalankan SHOW TERSE WORKSPACES IN SCHEMA USER$.PUBLIC; lalu
+--   salin nama persisnya ke dalam tanda kutip ganda.
+--   Perhatikan: nama TANPA tanda kutip ganda akan otomatis di-uppercase oleh
+--   Snowflake, dan itu tidak akan cocok dengan nama repo yang huruf kecil.
 --
 -- "Content of the provided location can not be read: version live is not found"
 --   Workspace Anda belum punya versi live. Ini terjadi kalau workspace baru

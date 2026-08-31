@@ -53,7 +53,7 @@ SHOW GRANTS TO ROLE PUBLIC;
 
 ## Alur demo
 
-Snowsight → **Projects** → **Workspaces** → buka workspace `NLA_ML_AI_HOL` →
+Snowsight → **Projects** → **Workspaces** → buka workspace `snowflake-ml-ai-hol-insurance` →
 **+ Add new** → **Dashboard** → beri nama `NLA Portfolio Overview`.
 
 Lalu buka CoCo di panel kanan dan jalankan prompt berikut **berurutan**. Jangan menempelkan

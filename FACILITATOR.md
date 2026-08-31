@@ -69,7 +69,7 @@ SHOW INTEGRATIONS LIKE '%GIT%';
 DESC INTEGRATION NLA_GITHUB_API_INT;   -- periksa API_ALLOWED_PREFIXES
 
 -- 5. Konfirmasi workspace Anda sendiri sudah terbentuk dari Git dan bisa dibaca SQL
-SHOW TERSE WORKSPACES IN SCHEMA USER$.PUBLIC;   -- harus ada NLA_ML_AI_HOL
+SHOW TERSE WORKSPACES IN SCHEMA USER$.PUBLIC;   -- harus ada snowflake-ml-ai-hol-insurance
 
 -- 6. Konfirmasi Notebooks on Container Runtime tersedia
 --    Snowsight -> Projects -> Workspaces -> + Add new -> Notebook
@@ -117,7 +117,8 @@ Kalau ada yang menyimpang jauh, jangan lanjut ke sesi sebelum tahu penyebabnya.
 | Nama API integration ditolak | Nama memakai huruf kecil | Nama integration harus HURUF BESAR |
 | Dropdown API Integration kosong | Role tidak punya USAGE, dan tidak punya CREATE INTEGRATION | Grant USAGE, atau pakai ACCOUNTADMIN |
 | `Insufficient privileges to operate on schema` | Ownership schema pernah dipindah ke role lain | `GRANT OWNERSHIP ON ALL SCHEMAS IN DATABASE NLA_HOL TO ROLE ACCOUNTADMIN COPY CURRENT GRANTS` |
-| `Workspace 'NLA_ML_AI_HOL' does not exist or not authorized` | Nama workspace peserta berbeda atau salah huruf besar/kecil | `SHOW TERSE WORKSPACES IN SCHEMA USER$.PUBLIC;` lalu salin nama persisnya ke dalam tanda kutip ganda di `01_workspace_to_stage.sql` |
+| `Workspace '...' does not exist or not authorized` | **Penyebab paling umum:** peserta mengubah nama workspace saat membuatnya. Snowsight mengisi field itu otomatis dengan nama repo, dan file SQL mengandalkan default tersebut | `SHOW TERSE WORKSPACES IN SCHEMA USER$.PUBLIC;` lalu salin nama persisnya ke dalam tanda kutip ganda di `01_workspace_to_stage.sql` |
+| Nama workspace sudah benar tapi tetap not authorized | Nama ditulis tanpa tanda kutip ganda, sehingga Snowflake meng-uppercase-nya | Nama berisi huruf kecil/tanda hubung **wajib** dalam tanda kutip ganda |
 | `version live is not found` | Workspace kosong, atau file belum tertarik dari Git | Buka workspace, klik Git → Pull. Alternatif: ganti `/versions/live/` menjadi `/versions/head/` |
 | `COPY FILES` menghasilkan 0 file | Folder `data/` kosong di workspace peserta | Pastikan workspace dibuat dari Git, bukan workspace kosong |
 | Row count 0 setelah COPY INTO | File belum ada di stage | `LIST @NLA_RAW_STAGE/data/` |

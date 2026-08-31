@@ -173,15 +173,17 @@ Klik **Create**.
 > perlu menjangkau internet, misalnya `pip install`. Untuk modul ini, yang dibutuhkan hanya
 > yang pertama.
 
-**2c. Workspace name**
+**2c. Workspace name — jangan diubah**
 
-| Field | Isi dengan |
+Snowsight sudah mengisi field ini otomatis dengan nama repo:
+
+| Field | Nilainya |
 |---|---|
-| Workspace name | `NLA_ML_AI_HOL` |
+| Workspace name | `snowflake-ml-ai-hol-insurance` |
 
-> **Tulis persis seperti itu, huruf besar semua.** Nama workspace bersifat *case-sensitive*, dan
-> file `sql/01_workspace_to_stage.sql` menyebut nama ini secara literal. Kalau Anda memakai nama
-> lain, Anda harus mengeditnya di file tersebut.
+> **Biarkan apa adanya.** File `sql/01_workspace_to_stage.sql` menyebut nama ini secara literal.
+> Nama workspace bersifat *case-sensitive*, jadi kalau Anda menggantinya, Anda harus mengeditnya
+> juga di file SQL tersebut.
 
 **2d. Metode autentikasi**
 
@@ -276,7 +278,8 @@ Statement pertama yang perlu diperhatikan — ini memastikan Snowflake melihat w
 SHOW TERSE WORKSPACES IN SCHEMA USER$.PUBLIC;
 ```
 
-Cari baris dengan `name` = `NLA_ML_AI_HOL`. **Kalau nama workspace Anda berbeda, catat nama
+Cari baris dengan `name` = `snowflake-ml-ai-hol-insurance`. **Kalau nama workspace Anda berbeda,
+catat nama
 persisnya** — Anda perlu menggantinya di statement berikutnya.
 
 Lalu statement inti:
@@ -284,7 +287,7 @@ Lalu statement inti:
 ```sql
 COPY FILES
     INTO @NLA_RAW_STAGE/data/
-    FROM 'snow://workspace/USER$.PUBLIC."NLA_ML_AI_HOL"/versions/live/data/';
+    FROM 'snow://workspace/USER$.PUBLIC."snowflake-ml-ai-hol-insurance"/versions/live/data/';
 ```
 
 Alamat panjang itu terdiri dari tiga bagian:
@@ -292,7 +295,7 @@ Alamat panjang itu terdiri dari tiga bagian:
 | Bagian | Artinya |
 |---|---|
 | `USER$` | "database pribadi saya". Snowflake menerjemahkannya otomatis, jadi Anda **tidak perlu** menulis username Anda |
-| `"NLA_ML_AI_HOL"` | Nama workspace. **Wajib** dalam tanda kutip ganda, dan huruf besar/kecilnya harus tepat |
+| `"snowflake-ml-ai-hol-insurance"` | Nama workspace. **Wajib** dalam tanda kutip ganda, karena mengandung huruf kecil dan tanda hubung. Tanpa kutip, Snowflake meng-uppercase-nya dan namanya tidak cocok |
 | `/versions/live/data/` | Folder `data/` dalam keadaan file saat ini |
 
 Hasilnya berupa **7 baris**, satu per file yang disalin.
@@ -308,10 +311,28 @@ Statement paling terakhir membuktikan file Parquet itu memang berisi data — ta
 sama sekali:
 
 ```sql
-SELECT $1 FROM @NLA_RAW_STAGE/data/policies.parquet (FILE_FORMAT => (TYPE = PARQUET)) LIMIT 3;
+CREATE OR REPLACE FILE FORMAT FF_PARQUET TYPE = PARQUET;
+
+SELECT $1:POLICY_ID::STRING      AS policy_id,
+       $1:PRODUCT_CODE::STRING   AS product_code,
+       $1:ANNUAL_PREMIUM::NUMBER AS annual_premium,
+       $1:POLICY_STATUS::STRING  AS policy_status
+FROM   @NLA_RAW_STAGE/data/policies.parquet
+       (FILE_FORMAT => 'FF_PARQUET')
+LIMIT 3;
 ```
 
-Anda akan melihat 3 baris data polis asuransi.
+Hasilnya mirip seperti ini:
+
+| POLICY_ID | PRODUCT_CODE | ANNUAL_PREMIUM | POLICY_STATUS |
+|---|---|---|---|
+| POL2000000 | NLA-TL02 | 6347000 | INFORCE |
+| POL2000001 | NLA-TL01 | 1186000 | INFORCE |
+| POL2000002 | NLA-UL01 | 4134000 | INFORCE |
+
+> Perhatikan `FILE_FORMAT => 'FF_PARQUET'` memakai **nama** file format, bukan definisi inline.
+> Menulis `(FILE_FORMAT => (TYPE = PARQUET))` langsung di dalam kurung akan gagal — argumen
+> table function harus berupa konstanta.
 
 ### 1c — Jalankan `sql/02_copy_into_tables.sql`
 
