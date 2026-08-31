@@ -23,8 +23,8 @@ Plus **NLA Assist**: chatbot internal berbasis Cortex Agent yang menggabungkan a
 
 ```mermaid
 flowchart LR
-  GH[GitHub repo publik] -->|Workspace from Git| WS[Snowsight Workspace]
-  GH -->|GIT REPOSITORY + COPY FILES| ST[Stage NLA_RAW_STAGE / NLA_DOC_STAGE]
+  GH[GitHub repo publik] -->|Workspace from Git, lewat UI| WS[Snowsight Workspace]
+  WS -->|COPY FILES dari snow://workspace| ST[Stage NLA_RAW_STAGE / NLA_DOC_STAGE]
   ST -->|COPY INTO| RAW[(RAW tables)]
   RAW --> FS[Feature Store FeatureViews]
   FS --> ML1[ML1 Lapse model in Model Registry]
@@ -50,7 +50,7 @@ flowchart LR
 | Waktu | Modul | Aktivitas | File |
 |---|---|---|---|
 | 0:00–0:15 | **0. Workspace from GitHub** | Membuat Snowsight Workspace langsung dari repo ini | [MODULE0_WORKSPACE.md](MODULE0_WORKSPACE.md) |
-| 0:15–0:35 | **1. Ingestion** | Setup, copy file GitHub → stage, `COPY INTO` tabel | [sql/00_setup.sql](sql/00_setup.sql), [sql/01_git_to_stage.sql](sql/01_git_to_stage.sql), [sql/02_copy_into_tables.sql](sql/02_copy_into_tables.sql) |
+| 0:15–0:35 | **1. Ingestion** | Setup, copy file dari Workspace → stage, `COPY INTO` tabel | [sql/00_setup.sql](sql/00_setup.sql), [sql/01_workspace_to_stage.sql](sql/01_workspace_to_stage.sql), [sql/02_copy_into_tables.sql](sql/02_copy_into_tables.sql) |
 | 0:35–1:20 | **2. ML Part 1** | Feature engineering → Feature Store → training → evaluasi berchart → Registry/versioning → deploy batch + real-time → monitoring → inference | [notebooks/01_ml_lapse_prediction.ipynb](notebooks/01_ml_lapse_prediction.ipynb) |
 | 1:20–1:35 | **3. ML Part 2 dengan CoCo** | Bangun model regresi hanya dengan 4 prompt | [module3_coco/PROMPTS.md](module3_coco/PROMPTS.md) |
 | 1:35–1:40 | *Break* | | |

@@ -62,11 +62,16 @@ SELECT SNOWFLAKE.CORTEX.COMPLETE('claude-4-sonnet', 'Balas: SIAP');
 -- 3. Konfirmasi cross-region inference (wajib di region Jakarta)
 SHOW PARAMETERS LIKE 'CORTEX_ENABLED_CROSS_REGION' IN ACCOUNT;
 
--- 4. Konfirmasi API integration untuk Git sudah ada dan prefiksnya cocok
+-- 4. Konfirmasi API integration untuk Git sudah ada dan domainnya mencakup github.com
+--    Kalau belum ada, peserta bisa membuatnya sendiri dari dialog Git Workspace,
+--    TAPI itu perlu privilege CREATE INTEGRATION. Lebih aman Anda buat lebih dulu.
 SHOW INTEGRATIONS LIKE '%GIT%';
 DESC INTEGRATION NLA_GITHUB_API_INT;   -- periksa API_ALLOWED_PREFIXES
 
--- 5. Konfirmasi Notebooks on Container Runtime tersedia
+-- 5. Konfirmasi workspace Anda sendiri sudah terbentuk dari Git dan bisa dibaca SQL
+SHOW TERSE WORKSPACES IN SCHEMA USER$.PUBLIC;   -- harus ada NLA_ML_AI_HOL
+
+-- 6. Konfirmasi Notebooks on Container Runtime tersedia
 --    Snowsight -> Projects -> Workspaces -> + Add new -> Notebook
 --    Kalau opsi Container Runtime tidak muncul, hubungi tim akun
 ```
@@ -108,10 +113,13 @@ Kalau ada yang menyimpang jauh, jangan lanjut ke sesi sebelum tahu penyebabnya.
 
 | Gejala | Penyebab | Tindakan |
 |---|---|---|
-| `Repository URL not allowed` | `API_ALLOWED_PREFIXES` tidak mencakup repo | Buat integration baru dengan prefix yang benar sebagai ACCOUNTADMIN |
-| Dropdown API Integration kosong | Role tidak punya USAGE | Grant USAGE, atau pakai ACCOUNTADMIN |
+| `Repository URL not allowed` | Allowed domain pada API integration tidak mencakup `github.com` | Buat integration baru dengan allowed domain `github.com` |
+| Nama API integration ditolak | Nama memakai huruf kecil | Nama integration harus HURUF BESAR |
+| Dropdown API Integration kosong | Role tidak punya USAGE, dan tidak punya CREATE INTEGRATION | Grant USAGE, atau pakai ACCOUNTADMIN |
 | `Insufficient privileges to operate on schema` | Ownership schema pernah dipindah ke role lain | `GRANT OWNERSHIP ON ALL SCHEMAS IN DATABASE NLA_HOL TO ROLE ACCOUNTADMIN COPY CURRENT GRANTS` |
-| `COPY FILES` menghasilkan 0 file | `ALTER GIT REPOSITORY ... FETCH` belum dijalankan | Jalankan FETCH, lalu `LS` untuk memastikan |
+| `Workspace 'NLA_ML_AI_HOL' does not exist or not authorized` | Nama workspace peserta berbeda atau salah huruf besar/kecil | `SHOW TERSE WORKSPACES IN SCHEMA USER$.PUBLIC;` lalu salin nama persisnya ke dalam tanda kutip ganda di `01_workspace_to_stage.sql` |
+| `version live is not found` | Workspace kosong, atau file belum tertarik dari Git | Buka workspace, klik Git → Pull. Alternatif: ganti `/versions/live/` menjadi `/versions/head/` |
+| `COPY FILES` menghasilkan 0 file | Folder `data/` kosong di workspace peserta | Pastikan workspace dibuat dari Git, bukan workspace kosong |
 | Row count 0 setelah COPY INTO | File belum ada di stage | `LIST @NLA_RAW_STAGE/data/` |
 
 ### Modul 2

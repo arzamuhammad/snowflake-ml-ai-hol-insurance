@@ -129,36 +129,43 @@ Materi lab ini ada di GitHub. Daripada mengunduhnya ke laptop, kita minta Snowfl
 menyambungkan diri ke GitHub dan menyalin materinya ke dalam akun Anda. Hasilnya disebut
 **Workspace** — tempat kerja berisi folder dan file, mirip sebuah project.
 
-### Langkah 1 — Siapkan izin ke GitHub (sekali saja per akun)
+### Langkah 1 — Buka Workspaces dan mulai
 
-Snowflake perlu diberi izin untuk berbicara dengan GitHub. Izin ini bernama **API integration**.
+1. Di menu kiri, pilih **Projects** → **Workspaces**
+2. Klik tombol **+** di kanan atas
+3. Pilih **Git Workspace**
 
-Buka SQL Worksheet, jalankan:
+> Kalau menu yang muncul bertuliskan **From Git repository**, itu hal yang sama. Label tombol
+> bisa berbeda sedikit antar rilis Snowsight.
 
-```sql
-SHOW INTEGRATIONS LIKE '%GIT%';
-```
+### Langkah 2 — Isi form
 
-**Kalau hasilnya ada baris** dengan `type = EXTERNAL_API`, periksa apakah alamatnya cocok:
+**2a. Repository URL**
 
-```sql
-DESC INTEGRATION NLA_GITHUB_API_INT;
-```
+| Field | Isi dengan |
+|---|---|
+| Repository URL | `https://github.com/arzamuhammad/snowflake-ml-ai-hol-insurance` |
 
-Cari baris `API_ALLOWED_PREFIXES`. Nilainya harus mencakup `https://github.com/arzamuhammad/`.
+**2b. API Integration**
 
-**Kalau belum ada** atau alamatnya tidak cocok, jalankan ini:
+Snowflake perlu izin untuk berbicara dengan GitHub. Izin ini bernama **API integration**, dan
+bisa dibuat **langsung dari dalam form ini** — tanpa menulis SQL.
 
-```sql
-USE ROLE ACCOUNTADMIN;
+Klik dropdown **API Integration**:
 
-CREATE API INTEGRATION IF NOT EXISTS NLA_GITHUB_API_INT
-    API_PROVIDER         = git_https_api
-    API_ALLOWED_PREFIXES = ('https://github.com/arzamuhammad/')
-    ENABLED              = TRUE;
-```
+- **Kalau sudah ada pilihan** yang alamatnya mencakup repo ini (misalnya `NLA_GITHUB_API_INT`),
+  pilih saja, lalu lanjut ke 2c.
+- **Kalau kosong**, klik **+ Create a new API integration** dan isi:
 
-Hasil yang benar: `Integration NLA_GITHUB_API_INT successfully created.`
+| Field | Isi dengan | Catatan |
+|---|---|---|
+| Integration name | `NLA_GITHUB_API_INT` | **Harus HURUF BESAR semua.** Huruf kecil akan ditolak |
+| Allowed domain | `github.com` | Cukup domainnya, tanpa `https://` |
+
+Klik **Create**.
+
+> Integration ini hanya perlu dibuat **sekali per akun**. Peserta berikutnya cukup memilihnya
+> dari dropdown.
 
 > **Pertanyaan yang sering muncul: apakah perlu External Access Integration?**
 > **Tidak.** Namanya mirip tapi fungsinya berbeda. **API integration** dipakai Snowflake untuk
@@ -166,21 +173,19 @@ Hasil yang benar: `Integration NLA_GITHUB_API_INT successfully created.`
 > perlu menjangkau internet, misalnya `pip install`. Untuk modul ini, yang dibutuhkan hanya
 > yang pertama.
 
-### Langkah 2 — Buat Workspace
-
-1. Di menu kiri, pilih **Projects** → **Workspaces**
-2. Klik **+ Add new** di kanan atas
-3. Pilih **Workspace from Git repository**
-4. Isi formnya:
+**2c. Workspace name**
 
 | Field | Isi dengan |
 |---|---|
-| Repository URL | `https://github.com/arzamuhammad/snowflake-ml-ai-hol-insurance` |
 | Workspace name | `NLA_ML_AI_HOL` |
-| API Integration | Pilih `NLA_GITHUB_API_INT` dari dropdown |
 
-5. Di bagian metode autentikasi, ada tiga kartu. Pilih **Public repository**.
-6. Klik **Create**
+> **Tulis persis seperti itu, huruf besar semua.** Nama workspace bersifat *case-sensitive*, dan
+> file `sql/01_workspace_to_stage.sql` menyebut nama ini secara literal. Kalau Anda memakai nama
+> lain, Anda harus mengeditnya di file tersebut.
+
+**2d. Metode autentikasi**
+
+Ada tiga kartu. Pilih **Public repository**. Lalu klik **Create**.
 
 > Repo ini publik, jadi tidak perlu password atau token. Konsekuensinya Anda **tidak bisa**
 > mengirim perubahan balik ke GitHub — hanya bisa mengambil. Untuk belajar, ini justru aman:
@@ -220,7 +225,8 @@ sekarang. Setelah Modul 1, kita akan pindah ke `NLA_HOL_WH`.
 Tiga langkah berurutan:
 
 1. `00_setup.sql` — membuat warehouse, database, dan schema. Seperti menyiapkan lemari kosong.
-2. `01_git_to_stage.sql` — menyalin file dari GitHub ke area unggah (stage) di dalam Snowflake.
+2. `01_workspace_to_stage.sql` — menyalin file dari Workspace Anda ke area unggah (stage) di
+   dalam Snowflake.
 3. `02_copy_into_tables.sql` — membaca file di stage dan mengisinya ke tabel.
 
 ### 1a — Jalankan `sql/00_setup.sql`
@@ -253,24 +259,41 @@ lalu ulangi. Setelan ini mengizinkan Snowflake mengirim permintaan AI ke region 
 aman — diperlukan di beberapa region, termasuk Jakarta. Kalau masih gagal, hubungi tim akun
 Snowflake Anda.
 
-### 1b — Jalankan `sql/01_git_to_stage.sql`
+### 1b — Jalankan `sql/01_workspace_to_stage.sql`
 
-File ini memindahkan berkas dari GitHub ke dalam Snowflake.
+File ini memindahkan berkas dari **workspace Anda** ke dalam stage.
 
-Statement penting untuk diperhatikan:
+> Kenapa perlu dipindah? Karena workspace itu tempat menyimpan **file**, sedangkan `COPY INTO`
+> membaca dari **stage**. Anggap stage sebagai ruang bongkar-muat: file mendarat di sana dulu,
+> baru dipindahkan ke tabel.
+>
+> Bagusnya, file lab **sudah ada di dalam Snowflake** sejak Modul 0. Jadi tidak ada unduhan ke
+> laptop, dan Snowflake tidak perlu menghubungi GitHub lagi.
 
-```sql
-ALTER GIT REPOSITORY NLA_GIT_REPO FETCH;
-```
-
-Ini seperti menekan tombol "unduh versi terbaru". Hasilnya:
-`Git Repository NLA_GIT_REPO is now up to date.`
-
-Kemudian:
+Statement pertama yang perlu diperhatikan — ini memastikan Snowflake melihat workspace Anda:
 
 ```sql
-COPY FILES INTO @NLA_RAW_STAGE/data/ FROM @NLA_GIT_REPO/branches/main/data/;
+SHOW TERSE WORKSPACES IN SCHEMA USER$.PUBLIC;
 ```
+
+Cari baris dengan `name` = `NLA_ML_AI_HOL`. **Kalau nama workspace Anda berbeda, catat nama
+persisnya** — Anda perlu menggantinya di statement berikutnya.
+
+Lalu statement inti:
+
+```sql
+COPY FILES
+    INTO @NLA_RAW_STAGE/data/
+    FROM 'snow://workspace/USER$.PUBLIC."NLA_ML_AI_HOL"/versions/live/data/';
+```
+
+Alamat panjang itu terdiri dari tiga bagian:
+
+| Bagian | Artinya |
+|---|---|
+| `USER$` | "database pribadi saya". Snowflake menerjemahkannya otomatis, jadi Anda **tidak perlu** menulis username Anda |
+| `"NLA_ML_AI_HOL"` | Nama workspace. **Wajib** dalam tanda kutip ganda, dan huruf besar/kecilnya harus tepat |
+| `/versions/live/data/` | Folder `data/` dalam keadaan file saat ini |
 
 Hasilnya berupa **7 baris**, satu per file yang disalin.
 
