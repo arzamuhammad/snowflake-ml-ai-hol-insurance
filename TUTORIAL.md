@@ -765,6 +765,7 @@ Semua file SQL dan notebook di lab ini aman dijalankan berulang.
 | `Repository URL not allowed` | Alamat di API integration tidak mencakup repo ini | Buat integration dengan prefix yang benar (Modul 0 langkah 1) |
 | `Warehouse 'X' does not exist` | `00_setup.sql` belum dijalankan | Jalankan file itu lebih dulu |
 | `Database 'NLA_HOL' does not exist or not authorized` **saat `.fit()` / `log_model()` di notebook** | Konteks session bergeser ke personal database (`USER$<user>.PUBLIC`). `snowflake.ml` membuat temporary procedure di schema aktif, dan procedure di personal database dieksekusi oleh role user-domain yang tidak punya akses ke `NLA_HOL` | Jalankan `session.sql("USE SCHEMA NLA_HOL.ML").collect()` lalu ulangi cell-nya. Notebook sudah menyediakan `use_ml()` di cell Setup |
+| `Invalid argument types for function '...!"V2.EXPLAIN"'` | `EXPLAIN` adalah *table function*, jadi tipe argumennya harus persis `FLOAT` seperti signature model. Tabel hasil transformasi menyimpan sebagian kolom sebagai `NUMBER(38,12)`. `PREDICT` tidak terpengaruh karena scalar UDF melakukan cast implisit | Bungkus input dengan `as_float()` (sudah tersedia di cell Setup), atau jalankan ulang cell yang membuat `LAPSE_TRAIN_SET`/`LAPSE_TEST_SET` |
 | Query menggantung lama | Warehouse sedang menyala dari kondisi mati | Tunggu 5–10 detik, ini normal |
 | `name 'X' is not defined` (notebook) | Ada sel di atas yang belum dijalankan | Jalankan ulang dari sel 1 |
 | Hasil `SEARCH_PREVIEW` kosong | Indeks pencarian belum siap | Tunggu 30–60 detik, ulangi |

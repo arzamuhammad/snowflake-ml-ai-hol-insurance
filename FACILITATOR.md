@@ -123,6 +123,7 @@ Kalau ada yang menyimpang jauh, jangan lanjut ke sesi sebelum tahu penyebabnya.
 | `COPY FILES` menghasilkan 0 file | Folder `data/` kosong di workspace peserta | Pastikan workspace dibuat dari Git, bukan workspace kosong |
 | Row count 0 setelah COPY INTO | File belum ada di stage | `LIST @NLA_RAW_STAGE/data/` |
 | `Database 'NLA_HOL' does not exist or not authorized` **saat `.fit()` / `log_model()` di notebook** | Konteks session bergeser ke personal database (`USER$<user>.PUBLIC`). `snowflake.ml` membuat temporary procedure di schema aktif, dan procedure di personal database dieksekusi oleh role user-domain yang tidak punya akses ke `NLA_HOL` | Jalankan `session.sql("USE SCHEMA NLA_HOL.ML").collect()` lalu ulangi cell-nya. Notebook sudah menyediakan `use_ml()` di cell Setup |
+| `Invalid argument types for function '...!"V2.EXPLAIN"'` | `EXPLAIN` adalah *table function*, jadi tipe argumennya harus persis `FLOAT` seperti signature model. Tabel hasil transformasi menyimpan sebagian kolom sebagai `NUMBER(38,12)`. `PREDICT` tidak terpengaruh karena scalar UDF melakukan cast implisit | Bungkus input dengan `as_float()` (sudah tersedia di cell Setup), atau jalankan ulang cell yang membuat `LAPSE_TRAIN_SET`/`LAPSE_TEST_SET` |
 
 ### Modul 2
 
