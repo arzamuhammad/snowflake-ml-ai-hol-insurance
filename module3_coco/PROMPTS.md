@@ -28,6 +28,11 @@ Target prediksi: `CLAIMS.INCURRED_AMOUNT`. Ini masalah **regresi**, berbeda dari
 2. Salin prompt di bawah **satu per satu**, secara berurutan.
 3. Setelah setiap prompt, **baca kode yang dihasilkan sebelum menjalankannya.** Ini bagian
    terpenting dari latihan — Anda tetap engineer yang bertanggung jawab, bukan penonton.
+
+   > CoCo bersifat *agentic*: kalau diminta "buat tabel", ia akan langsung
+   > mengeksekusi SQL-nya dan hanya melaporkan hasilnya. Karena itu setiap prompt
+   > di bawah diakhiri instruksi **"tampilkan kodenya dan jangan dijalankan"** -
+   > tanpa itu tidak ada kode yang bisa Anda tinjau, dan inti latihan ini hilang.
 4. Verifikasi dengan query di kolom "Cara verifikasi".
 
 > **Catatan realistis untuk fasilitator:** LLM tidak deterministik. Kode yang muncul mungkin
@@ -92,6 +97,13 @@ ketiganya menyebabkan data leakage.
 
 Setelah tabel dibuat, tampilkan jumlah baris dan statistik deskriptif
 INCURRED_AMOUNT (min, median, p95, max).
+
+Ikuti daftar kolom di atas apa adanya. Kalau menurut Anda ada yang perlu
+ditambahkan atau diperbaiki, sebutkan sebagai catatan di akhir - jangan
+diubah sendiri.
+
+Tampilkan kode lengkapnya lebih dulu dan jangan langsung dijalankan - saya
+yang akan menyalinnya ke cell notebook dan menjalankannya sendiri.
 ```
 
 **Cara verifikasi:**
@@ -131,6 +143,9 @@ Ketentuan:
   dan bar chart perbandingan MAE kedua model
 
 Tulis sebagai notebook Python cell, jelaskan setiap langkah singkat.
+
+Tampilkan kode lengkapnya lebih dulu dan jangan langsung dijalankan - saya
+yang akan menyalinnya ke cell notebook dan menjalankannya sendiri.
 ```
 
 **Apa yang harus terlihat:** CoCo memilih `snowflake.ml.modeling.xgboost.XGBRegressor`,
@@ -164,6 +179,9 @@ Ketentuan:
 - Jadikan V1 sebagai versi default (champion)
 - Tampilkan hasil show_versions()
 - Terakhir, tunjukkan cara memanggil model ini dari SQL murni tanpa Python
+
+Tampilkan kode lengkapnya lebih dulu dan jangan langsung dijalankan - saya
+yang akan menyalinnya ke cell notebook dan menjalankannya sendiri.
 ```
 
 **Cara verifikasi:**
@@ -197,6 +215,13 @@ ESTIMATED_INCURRED, RESERVE_BAND (LOW jika < 50 juta, MEDIUM jika
 
 Setelah itu tampilkan total estimasi cadangan per CLAIM_TYPE dan
 per RESERVE_BAND, dan buatkan chart-nya.
+
+Ikuti daftar kolom di atas apa adanya. Kalau menurut Anda ada yang perlu
+ditambahkan atau diperbaiki, sebutkan sebagai catatan di akhir - jangan
+diubah sendiri.
+
+Tampilkan kode lengkapnya lebih dulu dan jangan langsung dijalankan - saya
+yang akan menyalinnya ke cell notebook dan menjalankannya sendiri.
 ```
 
 **Cara verifikasi:**
@@ -232,6 +257,9 @@ Buatkan Snowflake Task yang menjalankan ulang scoring cadangan klaim
 ini setiap hari pukul 02:00 WIB, dan kirim email notification kalau
 total estimasi cadangan naik lebih dari 20 persen dibanding hari
 sebelumnya.
+
+Tampilkan kode lengkapnya lebih dulu dan jangan langsung dijalankan - saya
+yang akan menyalinnya ke cell notebook dan menjalankannya sendiri.
 ```
 
 Ini mendemonstrasikan bahwa jalur dari eksperimen ke pipeline terjadwal tidak memerlukan
